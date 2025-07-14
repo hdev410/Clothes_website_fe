@@ -1,0 +1,155 @@
+/* ========================
+   LIGHT & DARK BODY STYLE
+=========================== */
+body.bg-light {
+  background-color: #ffffff;
+  color: #212529;
+}
+
+body.bg-dark {
+  background-color: #121212;
+  color: #ffffff;
+}
+
+/* ========================
+   NAVBAR BASE STYLES
+=========================== */
+.navbar {
+  padding-top: 0.3rem !important;
+  padding-bottom: 0.3rem !important;
+}
+
+/* NAVBAR LIGHT MODE */
+.navbar-light {
+  background-color: #ffffff !important;
+  border-bottom: 1px solid #dee2e6;
+}
+.navbar-light .nav-link {
+  color: #343a40 !important;
+}
+.navbar-light .nav-link:hover {
+  color: #bfa16e !important;
+  font-weight: 500;
+}
+
+/* NAVBAR DARK MODE */
+.navbar-dark {
+  background-color: #121212 !important;
+  border-bottom: 1px solid #333;
+}
+.navbar-dark .nav-link {
+  color: #ffffff !important;
+}
+.navbar-dark .nav-link:hover {
+  color: #bfa16e !important;
+  font-weight: 500;
+}
+
+/* ========================
+   NAVBAR FONT & LINK STYLE
+=========================== */
+.navbar-nav .nav-link {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 100;
+  letter-spacing: 0.02rem;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  padding: 0.75rem 1rem;
+  transition: color 0.3s ease, transform 0.2s ease;
+}
+.navbar-logo-img {
+  height: 180px;
+  max-width: 100%;
+  object-fit: contain;
+  margin-bottom: -64px;
+  margin-top: -45px;
+}
+
+
+/* Hover màu vàng gold */
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link:focus {
+  color: #bfa16e !important;
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+/* ========================
+   DROPDOWN
+=========================== */
+.nav-item.dropdown:hover .dropdown-menu {
+  display: block;
+}
+
+.dropdown-menu {
+  transition: 0.3s ease;
+  border-radius: 0;
+  border: none;
+  box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.1);
+}
+
+/* Dropdown item */
+.dropdown-menu .dropdown-item {
+  font-size: 0.82rem;
+  text-transform: none;
+  font-family: 'Poppins', sans-serif;
+}
+.dropdown-menu .dropdown-item:hover {
+  background-color: rgba(191, 161, 110, 0.1);
+  color: #bfa16e;
+}
+
+/* Desktop Hover Dropdown */
+@media (min-width: 992px) {
+  .hover-dropdown:hover .dropdown-menu {
+    display: block;
+    margin-top: 0.3rem;
+  }
+}
+
+/* ========================
+   LOGO TEXT STYLING
+=========================== */
+.navbar .navbar-brand .small {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.5px;
+  color: #bfa16e !important;
+}
+
+/* ========================
+   SEARCH FIELD
+=========================== */
+.input-group input.form-control-sm {
+  font-size: 0.8rem;
+  padding: 0.35rem 0.5rem;
+}
+.input-group-text {
+  background-color: #bfa16e;
+  color: #fff;
+  border: none;
+}
+
+.navbar {
+  position: -webkit-sticky; /* for Safari */
+  position: sticky;
+  top: 0;
+  z-index: 1050;
+}
+
+/* TÁCH BIỆT NAVBAR VỚI LOGO */
+.navbar {
+  border-top: 1px solid rgba(255, 255, 255, 0.08); /* viền trắng nhẹ cho dark mode */
+  box-shadow: 0 -1px 5px rgba(0, 0, 0, 0.15); /* tạo đổ bóng nhẹ phía trên */
+}
+
+/* Màu nền navbar đậm hơn chút cho dark mode */
+.navbar-dark {
+  background-color: #ffffff !important;
+}
+
+/* Light mode thì border nhẹ hơn */
+.navbar-light {
+  border-top: 1px solid #ebc686;
+  background-color: #f9f9f9 !important;
+}
