@@ -3,7 +3,24 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import './styles/Footer.css';
 
+// Ảnh trong assets
+import hero1 from '../assets/hero1.jpg';
+import hero2 from '../assets/hero2.jpg';
+import hero3 from '../assets/hero3.jpg';
+import hero4 from '../assets/hero4.jpg';
+
 export default function Footer() {
+  // Dùng ảnh hero1-4 + đường dẫn bài viết tương ứng
+  const newsThumbs = [
+    { src: hero4, to: '/bai-viet/victoria-secret-2024', alt: 'Victoria’s Secret 2024' },
+    { src: hero2, to: '/bai-viet/ao-nam-thu-dong', alt: 'Áo nam Thu-Đông' },
+    { src: hero3, to: '/bai-viet/loewe-xuan-he-2025', alt: 'Loewe Xuân-Hè 2025' },
+    { src: hero1, to: '/', alt: 'Trang chủ' },
+    // lặp lại để đủ lưới (6 ảnh)
+    { src: hero2, to: '/bai-viet/ao-nam-thu-dong', alt: 'Áo nam Thu-Đông' },
+    { src: hero3, to: '/bai-viet/loewe-xuan-he-2025', alt: 'Loewe Xuân-Hè 2025' },
+  ];
+
   return (
     <footer className="footer bg-dark text-white pt-5 pb-4 mt-5">
       <div className="container">
@@ -13,16 +30,38 @@ export default function Footer() {
           <div className="col-md-3 mb-4">
             <h5 className="footer-title">Giới thiệu</h5>
             <p className="small mb-1">
-              Thời trang giá sỉ – Thế giới thời trang cao cấp, nơi cập nhật những xu hướng mới nhất từ các sàn diễn danh tiếng. Chúng tôi mang đến cho bạn cái nhìn sâu sắc về phong cách sống của giới thượng lưu và những thương hiệu thời trang hàng đầu thế giới.
+              Thời trang giá sỉ – Nguồn hàng đa dạng, cập nhật xu hướng liên tục với giá cạnh tranh cho các shop và nhà buôn.
+              Chúng tôi cam kết sản phẩm chất lượng và dịch vụ tận tâm.
             </p>
           </div>
 
-          {/* Tin mới */}
+          {/* Tin mới (ảnh lấy từ hero1-4) */}
           <div className="col-md-3 mb-4">
             <h5 className="footer-title">Tin mới</h5>
             <div className="footer-gallery d-flex flex-wrap gap-2">
-              {['/img1.jpg','/img2.jpg','/img3.jpg','/img4.jpg','/img5.jpg','/img6.jpg'].map((src, i) => (
-                <img key={i} src={src} alt="news" className="footer-img" />
+              {newsThumbs.map((item, i) => (
+                <Link
+                  key={i}
+                  to={item.to}
+                  className="d-inline-block position-relative"
+                  title={item.alt}
+                  style={{ width: 72, height: 72, overflow: 'hidden', borderRadius: 6 }}
+                >
+                  <img
+                    src={item.src}
+                    alt={item.alt}
+                    className="footer-img"
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      display: 'block',
+                      transition: 'transform .25s ease, opacity .25s ease',
+                    }}
+                    onMouseOver={e => (e.currentTarget.style.transform = 'scale(1.06)')}
+                    onMouseOut={e => (e.currentTarget.style.transform = 'scale(1)')}
+                  />
+                </Link>
               ))}
             </div>
           </div>
@@ -48,12 +87,12 @@ export default function Footer() {
           </div>
 
         </div>
+
         <hr className="border-secondary" />
         <div className="text-center small">
           &copy; {new Date().getFullYear()} Trangwholesale.vn. All rights reserved.
         </div>
       </div>
     </footer>
-    
   );
 }

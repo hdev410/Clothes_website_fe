@@ -1,7 +1,7 @@
 import React from 'react';
-import MainLayout from '../layouts/MainLayout';
-import Sidebar from '../components/Sidebar';
-import hero4 from '../assets/hero4.jpg';
+import MainLayout from '../../layouts/MainLayout';
+import Sidebar from '../../components/Sidebar';
+import hero4 from '../../assets/hero4.jpg';
 
 export default function PostDetailVictoria() {
   return (
@@ -9,29 +9,25 @@ export default function PostDetailVictoria() {
       <div className="row">
         {/* Nội dung chính */}
         <div className="col-lg-8">
-
           {/* Breadcrumb */}
           <div className="mb-3 text-secondary small">
             <span className="me-2"><i className="fa fa-home"></i> Trang chủ</span> /
             <span className="ms-2">Tin tức</span> /
             <span className="ms-2 fw-bold">Victoria’s Secret Fashion Show 2024</span>
           </div>
-
           <button className="btn btn-sm btn-warning text-white mb-2">Tin tức</button>
-
-          <h1 className="fw-bold text-body mb-3">
+          <h1 className="fw-bold mb-3">
             Victoria’s Secret Fashion Show 2024: <br />
             Tái xuất đầy tranh cãi nhưng vẫn khiến thế giới mong chờ
           </h1>
-
           <p className="text-secondary">Ngày đăng: 21/11/2024</p>
-
           <img src={hero4} alt="Victoria Secret Show" className="img-fluid rounded mb-2" />
           <p className="fst-italic text-center text-secondary">
             Dù hết thời nhưng nỗ lực đầu tư làm show của VSFS vẫn đáng được ghi nhận
           </p>
 
-          <div className="text-body">
+          {/* ĐÂY! Đổi text-body thành post-detail-content */}
+          <div className="post-detail-content">
             <h5 className="mt-4">Sự trở lại sau 6 năm “ngủ đông”</h5>
             <p>
               Victoria’s Secret Fashion Show (VSFS) 2024 đã chính thức trở lại vào ngày 16/10, đánh dấu sự hồi sinh của thương hiệu nội y từng là biểu tượng của sự quyến rũ và đẳng cấp. Sau hơn nửa thập kỷ tạm dừng vì những bê bối và sức ép cải tổ, sự kiện này được kỳ vọng mang đến một luồng gió mới. Tuy nhiên, thay vì nhận được những tràng pháo tay, VSFS 2024 lại vấp phải không ít chỉ trích.

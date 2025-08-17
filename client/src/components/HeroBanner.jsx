@@ -1,62 +1,116 @@
 // src/components/HeroBanner.jsx
-import React from 'react';
-import { Link } from 'react-router-dom';
-import './styles/HeroBanner.css';
-import hero4 from '../assets/hero4.jpg'; // đường dẫn đúng
-import hero2 from '../assets/hero2.jpg'; // đường dẫn đúng
-import hero3 from '../assets/hero3.jpg'; // đường dẫn đúng
-import hero1 from '../assets/hero1.jpg';
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import "./styles/HeroBanner.css";
+import { fetchBanners } from "../services/banners";
 
-const posts = [
-  {
-    id: 1,
-    title: 'Victoria’s Secret Fashion Show 2024: Tái xuất đầy tranh cãi nhưng vẫn khiến thế giới mong chờ',
-    date: 'November 21, 2024',
-    image: hero4,
-    link: '/bai-viet/victoria-secret-2024',
-  },
-  {
-    id: 2,
-    title: 'Dẫn đầu mùa Thu-Đông với các mẫu áo nam kinh điển',
-    date: 'November 6, 2024',
-    image: hero2,
-    link: '/bai-viet/ao-nam-thu-dong',
-  },
-  {
-    id: 3,
-    title: 'Loewe Men Xuân-Hè 2025: “Bảo tàng nghệ thuật” thu nhỏ trên sàn diễn',
-    date: 'November 2, 2024',
-    image: hero3,
-    link: '/bai-viet/loewe-xuan-he-2025',
-  }
-];
+const MAX_SLOTS = 3;
+
+function formatDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d)) return "";
+  return d.toLocaleDateString("vi-VN", { year: "numeric", month: "2-digit", day: "2-digit" });
+}
 
 export default function HeroBanner() {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState("");
+
+  useEffect(() => {
+    (async () => {
+      try {
+        setLoading(true);
+        const data = await fetchBanners();
+
+        const mapped = (Array.isArray(data) ? data : [])
+          .filter((b) => b && b.image_url && b.is_active !== false) // chỉ lấy banner có ảnh & đang active
+          .sort((a, b) => {
+            const pa = a.position ?? 999, pb = b.position ?? 999;
+            if (pa !== pb) return pa - pb;
+            return (a.id || 0) - (b.id || 0);
+          })
+          .slice(0, MAX_SLOTS)
+          .map((b) => ({
+            id: b.id,
+            title: b.title || "",
+            image: b.image_url,
+            link: b.link_url || "#",
+            date: formatDate(b.created_at || b.updated_at),
+          }));
+
+        setItems(mapped);
+      } catch (e) {
+        setErr(e.message || "Không tải được banner");
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, []);
+
   return (
     <div className="hero-banner position-relative text-white">
-      <div className="hero-background" 
-      style={{ backgroundImage: `url(${hero1})`, backgroundSize: 'cover', backgroundRepeat: 'no-repeat', backgroundPosition: 'center', zIndex: 0, opacity: 0.6 }}
-      />
+      {/* Không dùng ảnh nền mặc định nữa; nếu cần, bạn để nền grad/ màu trơn trong CSS */}
+      <div className="hero-background" />
+
       <div className="container-fluid position-relative z-2 py-5">
         <div className="text-center mb-5">
-          <h2 className="fw-bold">Thời trang giá sỉ – Nguồn hàng thời trang đa dạng, giá cả cạnh tranh</h2>
-          <p className="lead">Cập nhật liên tục những xu hướng mới nhất, đáp ứng mọi nhu cầu của các shop thời trang.</p>
+          <h2 className="fw-bold">
+            Thời trang giá sỉ – Nguồn hàng thời trang đa dạng, giá cả cạnh tranh
+          </h2>
+          <p className="lead">
+            Cập nhật liên tục những xu hướng mới nhất, đáp ứng mọi nhu cầu của các shop thời trang.
+          </p>
         </div>
 
+        {err && <div className="alert alert-danger">{err}</div>}
+
         <div className="row g-4">
-          {posts.map(post => (
-            <div key={post.id} className="col-12 col-md-4">
-              <Link to={post.link} className="hero-card text-white text-decoration-none d-block h-100">
-                <div className="hero-img-wrapper">
-                  <img src={post.image} alt={post.title} className="hero-img" />
-                  <div className="hero-overlay">
-                    <p className="hero-date">{post.date}</p>
-                    <h5 className="hero-title">{post.title}</h5>
+          {items.map((post) => {
+            // Chỉ render khi có image để tránh "cấn" / ảnh trống
+            if (!post.image) return null;
+
+            const isExternal = /^https?:\/\//i.test(post.link || "");
+            const Wrap = ({ children }) =>
+              isExternal ? (
+                <a
+                  href={post.link}
+                  className="hero-card text-white text-decoration-none d-block h-100"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {children}
+                </a>
+              ) : (
+                <Link
+                  to={post.link || "#"}
+                  className="hero-card text-white text-decoration-none d-block h-100"
+                >
+                  {children}
+                </Link>
+              );
+
+            return (
+              <div key={post.id} className="col-12 col-md-4">
+                <Wrap>
+                  <div className="hero-img-wrapper">
+                    <img src={post.image} alt={post.title || "banner"} className="hero-img" />
+                    {(post.title || post.date) && (
+                      <div className="hero-overlay">
+                        {post.date && <p className="hero-date">🗓 {post.date}</p>}
+                        {post.title && <h5 className="hero-title">{post.title}</h5>}
+                      </div>
+                    )}
                   </div>
-                </div>
-              </Link>
-            </div>
-          ))}
+                </Wrap>
+              </div>
+            );
+          })}
+
+          {!loading && items.length === 0 && (
+            <div className="col-12 text-center text-muted">Chưa có banner nào.</div>
+          )}
         </div>
       </div>
     </div>

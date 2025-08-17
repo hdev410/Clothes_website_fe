@@ -1,35 +1,56 @@
 // admin/src/pages/AddProduct.jsx
-import React, { useState } from 'react';
-import { CKEditor } from '@ckeditor/ckeditor5-react';
-import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+import React, { useState } from "react";
+import { CKEditor } from "@ckeditor/ckeditor5-react";
+import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
+import { createProductJson } from "../services/products";
+import ImagePickerModal from "../components/ImagePickerModal"; // 👈 import modal
 
 export default function AddProduct() {
   const [form, setForm] = useState({
-    name: '',
-    sku: '',
-    price: '',
-    stock: '',
-    category: '',
-    status: true,
-    description: '',
-    image: null,
+    name: "",
+    sku: "",
+    category_id: "",
+    description: "",
+    image_url: "",   // dùng URL ảnh (chọn từ thư viện sẽ set vào đây)
+    // image: null,  // nếu sau này cần upload file truyền thống thì mở lại
   });
+  const [submitting, setSubmitting] = useState(false);
+  const [openPicker, setOpenPicker] = useState(false); // 👈 state mở modal thư viện
 
   const handleChange = (e) => {
-    const { name, value, type, checked, files } = e.target;
-    if (type === 'checkbox') {
-      setForm({ ...form, [name]: checked });
-    } else if (type === 'file') {
-      setForm({ ...form, image: files[0] });
-    } else {
-      setForm({ ...form, [name]: value });
-    }
+    const { name, value } = e.target;
+    setForm((p) => ({ ...p, [name]: value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('Product submitted:', form);
-    // TODO: Gửi dữ liệu lên API
+    if (!form.name.trim()) return alert("Tên sản phẩm là bắt buộc");
+    if (!form.category_id) return alert("Vui lòng chọn danh mục");
+
+    setSubmitting(true);
+    try {
+      // lưu bằng JSON, lấy ảnh từ form.image_url
+      await createProductJson({
+        name: form.name,
+        description: form.description,
+        sku: form.sku,
+        image_url: form.image_url,                 // 👈 URL từ thư viện hoặc dán tay
+        category_id: Number(form.category_id),
+      });
+
+      alert("Lưu sản phẩm thành công!");
+      setForm({
+        name: "",
+        sku: "",
+        category_id: "",
+        description: "",
+        image_url: "",
+      });
+    } catch (err) {
+      alert(`❌ ${err.message}`);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -56,54 +77,66 @@ export default function AddProduct() {
               value={form.sku}
               onChange={handleChange}
               className="w-full border p-2 rounded mt-1"
+              placeholder="VD: SP-001"
             />
           </div>
-          <div>
-            <label className="font-semibold">Giá (VNĐ)</label>
-            <input
-              name="price"
-              value={form.price}
-              onChange={handleChange}
-              className="w-full border p-2 rounded mt-1"
-              required
-            />
-          </div>
-        </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="font-semibold">Số lượng</label>
-            <input
-              name="stock"
-              value={form.stock}
-              onChange={handleChange}
-              className="w-full border p-2 rounded mt-1"
-            />
-          </div>
           <div>
             <label className="font-semibold">Danh mục</label>
             <select
-              name="category"
-              value={form.category}
+              name="category_id"
+              value={form.category_id}
               onChange={handleChange}
               className="w-full border p-2 rounded mt-1"
+              required
             >
               <option value="">-- Chọn danh mục --</option>
-              <option value="ao-thun">Áo thun</option>
-              <option value="quan">Quần</option>
-              <option value="vay-dam">Váy đầm</option>
+              <option value="1">Nam</option>
+              <option value="2">Nữ</option>
+              <option value="3">Trẻ em</option>
             </select>
           </div>
         </div>
 
+        {/* Ảnh bằng URL (giữ nguyên) */}
         <div>
-          <label className="font-semibold">Ảnh sản phẩm</label>
+          <label className="font-semibold">Ảnh (URL)</label>
           <input
-            type="file"
-            name="image"
+            name="image_url"
+            value={form.image_url}
             onChange={handleChange}
-            className="block mt-1"
+            className="w-full border p-2 rounded mt-1"
+            placeholder="https://..."
           />
+        </div>
+
+        {/* Thay input file = nút mở thư viện ảnh */}
+        <div>
+          <label className="font-semibold">Ảnh sản phẩm (file)</label>
+          <div className="flex items-center gap-2 mt-1">
+            <button
+              type="button"
+              onClick={() => setOpenPicker(true)}
+              className="px-3 py-2 rounded border bg-gray-50 hover:bg-gray-100"
+            >
+              Chọn từ thư viện…
+            </button>
+            <span className="text-sm text-gray-500">
+              (hoặc dán URL vào ô trên)
+            </span>
+          </div>
+
+          {/* Preview nếu đã có URL */}
+          {form.image_url && (
+            <img
+              src={form.image_url}
+              alt=""
+              className="mt-2 w-44 h-32 object-cover rounded border"
+            />
+          )}
+
+          {/* Nếu vẫn muốn upload file truyền thống, mở lại dòng dưới và xử lý thêm trong handleSubmit */}
+          {/* <input type="file" name="image" onChange={(e)=>setForm(p=>({...p, image: e.target.files?.[0]||null}))} className="block mt-2" /> */}
         </div>
 
         <div>
@@ -111,30 +144,25 @@ export default function AddProduct() {
           <CKEditor
             editor={ClassicEditor}
             data={form.description}
-            onChange={(event, editor) => {
-              const data = editor.getData();
-              setForm({ ...form, description: data });
-            }}
+            onChange={(_, editor) => setForm((p) => ({ ...p, description: editor.getData() }))}
           />
-        </div>
-
-        <div className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            name="status"
-            checked={form.status}
-            onChange={handleChange}
-          />
-          <label>Hiển thị sản phẩm</label>
         </div>
 
         <button
           type="submit"
-          className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700"
+          disabled={submitting}
+          className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 disabled:opacity-60"
         >
-          Lưu sản phẩm
+          {submitting ? "Đang lưu..." : "Lưu sản phẩm"}
         </button>
       </form>
+
+      {/* Modal thư viện ảnh */}
+      <ImagePickerModal
+        open={openPicker}
+        onClose={() => setOpenPicker(false)}
+        onPick={(url) => setForm((p) => ({ ...p, image_url: url }))} // 👈 chọn là set URL
+      />
     </div>
   );
 }

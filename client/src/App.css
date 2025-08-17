@@ -2,16 +2,20 @@
   text-align: center;
 }
 /* Khi ở dark mode, cho toàn bộ text trong PostDetailVictoria trắng hoàn toàn */
-body[data-bs-theme="dark"] .post-detail-container,
-.dark .post-detail-container {
+/* App.css hoặc file css global của bạn */
+body.dark .post-detail-content,
+html.dark .post-detail-content {
+  color: #fff !important; /* Toàn bộ nội dung chính thành trắng */
+}
+body.dark .post-detail-content h1,
+body.dark .post-detail-content h5 {
+  color: #fff !important;
+}
+body.dark .post-detail-content p {
   color: #fff !important;
 }
 
-body[data-bs-theme="dark"] .post-detail-container .text-secondary,
-body[data-bs-theme="dark"] .post-detail-container .text-muted,
-body[data-bs-theme="dark"] .post-detail-container .text-body {
-  color: #fff !important;
-}
+
 
 .App-logo {
   height: 40vmin;

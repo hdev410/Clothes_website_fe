@@ -1,19 +1,26 @@
-import React, { useState } from 'react';
-import { useAuth } from '../auth/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from "react";
+import { useAuth } from "../auth/AuthContext";
+import { useNavigate, useLocation } from "react-router-dom";
 
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ username: '', password: '' });
+  const location = useLocation();
+  const redirectTo = location.state?.from?.pathname || "/dashboard";
 
-  const handleSubmit = (e) => {
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (form.username === 'admin' && form.password === '123456') {
-      login('dummy-token');
-      navigate('/dashboard');
-    } else {
-      alert('❌ Sai tài khoản hoặc mật khẩu');
+    setLoading(true);
+    try {
+      await login(form.email, form.password);
+      navigate(redirectTo, { replace: true });
+    } catch (err) {
+      alert(`❌ ${err.message}`);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -22,7 +29,7 @@ export default function Login() {
       className="min-h-screen flex items-center justify-center bg-cover bg-center"
       style={{
         backgroundImage:
-          'url(https://images.unsplash.com/photo-1542744173-05336fcc7ad4?auto=format&fit=crop&w=1600&q=80)',
+          "url(https://images.unsplash.com/photo-1542744173-05336fcc7ad4?auto=format&fit=crop&w=1600&q=80)",
       }}
     >
       <div className="bg-white/20 backdrop-blur-md shadow-2xl rounded-xl p-8 max-w-md w-full mx-4">
@@ -33,13 +40,12 @@ export default function Login() {
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <label className="block text-white text-sm font-medium mb-1 drop-shadow">
-              Tên đăng nhập
+              Email
             </label>
             <input
-              type="text"
-              
-              value={form.username}
-              onChange={(e) => setForm({ ...form, username: e.target.value })}
+              type="email"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
               className="w-full px-4 py-2 rounded-md bg-white/60 backdrop-blur placeholder-gray-600 text-gray-800 border-none focus:ring-2 focus:ring-indigo-400"
               required
             />
@@ -51,7 +57,6 @@ export default function Login() {
             </label>
             <input
               type="password"
-              
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
               className="w-full px-4 py-2 rounded-md bg-white/60 backdrop-blur placeholder-gray-600 text-gray-800 border-none focus:ring-2 focus:ring-indigo-400"
@@ -61,9 +66,10 @@ export default function Login() {
 
           <button
             type="submit"
-            className="w-full bg-indigo-600 text-white font-semibold py-2 rounded-md hover:bg-indigo-700 transition duration-300 shadow-lg"
+            disabled={loading}
+            className="w-full bg-indigo-600 text-white font-semibold py-2 rounded-md hover:bg-indigo-700 transition duration-300 shadow-lg disabled:opacity-60"
           >
-            Đăng nhập
+            {loading ? "Đang đăng nhập..." : "Đăng nhập"}
           </button>
         </form>
       </div>

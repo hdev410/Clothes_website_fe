@@ -158,56 +158,6 @@ export default function Sidebar() {
     </Link>
   ))}
 </div>
-
-
-{/* Box 4: Sản phẩm vừa xem */}
-<div className="bg-dark p-3 rounded">
-  <h6 className="mb-3 fw-bold d-flex align-items-center gap-2">
-    🛍️ Sản phẩm vừa xem
-    <i className="bi bi-eye ms-auto"></i>
-  </h6>
-  {[
-    {
-      img: hero1,
-      text: 'Áo khoác cặp viền sọc (đen) - LV1091 - GS280',
-    },
-    {
-      img: hero2,
-      text: 'Áo sơ mi phối túi (Đen : M, L, XL) - SN007 - GS130',
-    },
-    {
-      img: hero3,
-      text: 'Túi xách thời trang khóa cài - P138 - GS190',
-    },
-    {
-      img: hero4,
-      text: 'Túi xách thời trang nữ fashion bag - P180 - GS220',
-    },
-  ].map((item, idx) => (
-    <div
-      key={idx}
-      className="d-flex align-items-center mb-3 p-2 rounded text-white text-decoration-none"
-      style={{ cursor: 'pointer', transition: 'all 0.3s ease' }}
-      onMouseEnter={(e) => {
-        e.currentTarget.querySelector('.product-text').style.color = '#bfa16e';
-        e.currentTarget.style.border = '1px solid #bfa16e';
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.querySelector('.product-text').style.color = '';
-        e.currentTarget.style.border = '1px solid transparent';
-      }}
-    >
-      <img
-        src={item.img}
-        alt={`product-${idx}`}
-        style={{ width: '50px', height: '50px', objectFit: 'cover' }}
-        className="rounded me-2 flex-shrink-0"
-      />
-      <div className="small fw-medium product-text">{item.text}</div>
-    </div>
-  ))}
-</div>
-
     </div>
   );
 }
